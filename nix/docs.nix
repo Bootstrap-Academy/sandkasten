@@ -6,7 +6,7 @@
 }:
 
 let
-  webUrl = "https://radicle.defelo.de/nodes/radicle.defelo.de/rad:zKBbWZxz73j7BZMbutM7TMMT4v5K/tree";
+  webUrl = "https://github.com/Bootstrap-Academy/sandkasten/blob/develop";
 
   eval = lib.evalModules {
     modules = [

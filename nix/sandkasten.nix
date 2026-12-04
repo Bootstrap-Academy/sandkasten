@@ -71,7 +71,7 @@ in
 
       meta = {
         description = "Run untrusted code in an isolated environment";
-        homepage = "https://radicle.defelo.de/nodes/radicle.defelo.de/rad:zKBbWZxz73j7BZMbutM7TMMT4v5K";
+        homepage = "https://github.com/Bootstrap-Academy/sandkasten";
         license = lib.licenses.mit;
         mainProgram = "sandkasten";
         maintainers = with lib.maintainers; [ defelo ];
