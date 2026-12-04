@@ -67,15 +67,15 @@
       "locked": {
         "lastModified": 1779817822,
         "narHash": "sha256-dLOae5N4UhXNvPpJcRMs4Ee1t3mMiNDVoLPRkJWDk10=",
-        "ref": "refs/heads/main",
+        "owner": "Bootstrap-Academy",
+        "repo": "radicle-update",
         "rev": "52d7120369f13918076855823fd042f540e8f97b",
-        "revCount": 10,
-        "type": "git",
-        "url": "https://radicle.defelo.de/zPrhdopkKmKWdeEJJHx6TvKM832X.git"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "https://radicle.defelo.de/zPrhdopkKmKWdeEJJHx6TvKM832X.git"
+        "owner": "Bootstrap-Academy",
+        "repo": "radicle-update",
+        "type": "github"
       }
     },
     "root": {
