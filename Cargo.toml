@@ -5,7 +5,7 @@ members = [".", "client", "nix/tests"]
 version = "0.2.2"
 edition = "2021"
 license = "MIT"
-repository = "https://radicle.defelo.de/nodes/radicle.defelo.de/rad:zKBbWZxz73j7BZMbutM7TMMT4v5K"
+repository = "https://github.com/Bootstrap-Academy/sandkasten"
 
 [workspace.dependencies]
 serde = { version = "1.0.229", default-features = false, features = ["std", "derive"] }

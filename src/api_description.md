@@ -1,5 +1,5 @@
 ## What is this?
-[Sandkasten](https://radicle.defelo.de/nodes/radicle.defelo.de/rad:zKBbWZxz73j7BZMbutM7TMMT4v5K)
+[Sandkasten](https://github.com/Bootstrap-Academy/sandkasten)
 is a code execution engine for running arbitrary untrusted/harmful code in a sandbox, isolating
 it from both the host system and other Sandkasten jobs. A simple REST API allows uploading
 and executing arbitrary programs, while also enabling the user to specify resource limits

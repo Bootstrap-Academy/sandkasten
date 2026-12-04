@@ -1,5 +1,5 @@
 # Sandkasten Client
-[Sandkasten](https://radicle.defelo.de/nodes/radicle.defelo.de/rad:zKBbWZxz73j7BZMbutM7TMMT4v5K)
+[Sandkasten](https://github.com/Bootstrap-Academy/sandkasten)
 client library for running untrusted code
 
 ## Example

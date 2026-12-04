@@ -55,7 +55,7 @@ On a running Sandkasten instance, the API documentation is available on `<instan
 1. Add this repository as an input to your `flake.nix`:
     ```nix
     {
-      inputs.sandkasten.url = "git+https://radicle.defelo.de/zKBbWZxz73j7BZMbutM7TMMT4v5K.git";
+      inputs.sandkasten.url = "github:Bootstrap-Academy/sandkasten";
     }
     ```
 2. Add the module to your NixOS configuration:
@@ -66,7 +66,7 @@ On a running Sandkasten instance, the API documentation is available on `<instan
     ```
 
 ## NixOS Module Options
-[search.defelo.de](https://search.defelo.de/?scope=sandkasten)
+See [nix/module.nix](./nix/module.nix).
 
 ## Development
 
@@ -122,7 +122,7 @@ also access the Sandkasten API on port 8000 on your host.
 All packages are defined as Nix modules in `nix/packages`. Each package has a unique id, a
 human-readable name, a version, optionally a script to compile a program, a script to run a program
 and a test program that is executed as part of the integration tests to ensure that the package is
-working. For a list of all options, see [search.defelo.de](https://search.defelo.de/?scope=sandkasten-package).
+working. For a list of all options, see [nix/packages/module.nix](./nix/packages/module.nix).
 
 #### Compile scripts
 The compile script of a package is executed whenever a new program has been uploaded. When this
