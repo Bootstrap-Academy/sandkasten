@@ -19,7 +19,14 @@ let
     # and MSBuild abort with "Out of memory". 1 GB covers the largest memory
     # limit of a job; with it, restore, build and run work down to 3072 MB.
     DOTNET_GCRegionRange = "0x40000000";
+    # W^X (default since .NET 7) maps JIT code through a memory file that
+    # outgrows the 16 MB file size limit of a job.
+    DOTNET_EnableWriteXorExecute = "0";
   };
+
+  # Without build servers and extra nodes, MSBuild stays below the limit of
+  # 256 open files per job.
+  msbuildFlags = "--disable-build-servers -p:UseSharedCompilation=false -nodeReuse:false -m:1";
 in
 
 {
@@ -39,8 +46,8 @@ in
     cd /tmp
     dotnet new console -o . --no-restore
     rm Program.cs
-    dotnet restore
-    dotnet build --no-restore -o /program
+    dotnet restore ${msbuildFlags}
+    dotnet build --no-restore ${msbuildFlags} -o /program
   '';
 
   run.path = lib.attrValues { inherit dotnet-sdk; };
