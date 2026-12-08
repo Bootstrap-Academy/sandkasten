@@ -7,9 +7,13 @@
 let
   dotnet-sdk = pkgs.dotnet-sdk_10;
 
+  # Since .NET 8 the CLI only accepts an existing home directory; without one it
+  # stops with "The user's home directory could not be determined".
   env = {
     HOME = "/tmp/.dotnet";
+    DOTNET_CLI_HOME = "/tmp/.dotnet";
     DOTNET_CLI_TELEMETRY_OPTOUT = "1";
+    DOTNET_NOLOGO = "1";
   };
 in
 
@@ -26,6 +30,7 @@ in
   compile.environment = env;
   compile.script = ''
     cp $(ls -A) /tmp
+    mkdir -p "$HOME"
     cd /tmp
     dotnet new console -o . --no-restore
     rm Program.cs
