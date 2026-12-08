@@ -9,7 +9,7 @@ repository = "https://github.com/Bootstrap-Academy/sandkasten"
 
 [workspace.dependencies]
 serde = { version = "1.0.229", default-features = false, features = ["std", "derive"] }
-serde_json = { version = "1.0.151", default-features = false, features = ["std"] }
+serde_json = { version = "1.0.157", default-features = false, features = ["std"] }
 thiserror = { version = "2.0.21", default-features = false }
 uuid = { version = "1.27.0", default-features = false, features = ["v4", "fast-rng", "serde"] }
 
