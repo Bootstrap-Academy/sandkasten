@@ -1,12 +1,11 @@
 {
   lib,
   pkgs,
-  pkgs-csharp,
   ...
 }:
 
 let
-  inherit (pkgs-csharp) dotnet-sdk;
+  dotnet-sdk = pkgs.dotnet-sdk_10;
 
   env = {
     HOME = "/tmp/.dotnet";
