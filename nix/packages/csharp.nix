@@ -7,13 +7,18 @@
 let
   dotnet-sdk = pkgs.dotnet-sdk_10;
 
-  # Since .NET 8 the CLI only accepts an existing home directory; without one it
-  # stops with "The user's home directory could not be determined".
   env = {
+    # Since .NET 8 the CLI only accepts an existing home directory; without one
+    # it stops with "The user's home directory could not be determined".
     HOME = "/tmp/.dotnet";
     DOTNET_CLI_HOME = "/tmp/.dotnet";
     DOTNET_CLI_TELEMETRY_OPTOUT = "1";
     DOTNET_NOLOGO = "1";
+    # The regions GC of .NET 7+ reserves 256 GB of address space up front, far
+    # above the address space limit nsjail sets (4096 MB by default), so the CLI
+    # and MSBuild abort with "Out of memory". 1 GB covers the largest memory
+    # limit of a job; with it, restore, build and run work down to 3072 MB.
+    DOTNET_GCRegionRange = "0x40000000";
   };
 in
 
