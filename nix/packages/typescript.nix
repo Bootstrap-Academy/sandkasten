@@ -9,7 +9,14 @@ let
       installPhase = "cp -r . $out";
     };
 
-  node_modules = pkgs.linkFarm "node_modules" (
+  # Real files instead of links: tsc resolves links, and @types/node has to find
+  # undici-types next to it.
+  node_modules = pkgs.runCommand "node_modules" { } ''
+    mkdir $out
+    cp -rL ${nodePackages} $out/node_modules
+  '';
+
+  nodePackages = pkgs.linkFarm "node_modules" (
     lib.mapAttrs nodePackage {
       "@types/node" = {
         url = "https://registry.npmjs.org/@types/node/-/node-25.0.3.tgz";
@@ -44,8 +51,10 @@ in
   compile.script = ''
     cp $(ls -A) /tmp
     cd /tmp
-    cp -rL ${node_modules} node_modules
-    tsc -m node16 --outDir /program/ "$@"
+    ln -s ${node_modules}/node_modules node_modules
+    # skipLibCheck: do not type check the declaration files of Node.js and the
+    # standard library again for every program. The program itself is checked.
+    tsc -m node16 --skipLibCheck --outDir /program/ "$@"
   '';
 
   run.path = lib.attrValues { inherit (pkgs) coreutils nodejs; };
