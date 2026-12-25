@@ -23,6 +23,41 @@ let
   # Without build servers and extra nodes, MSBuild stays below the limit of
   # 256 open files per job.
   msbuildFlags = "--disable-build-servers -p:UseSharedCompilation=false -nodeReuse:false -m:1";
+
+  # Restoring and building a project takes far longer than compiling the program.
+  # The project is always the same, so it is prepared here: project.rsp holds the
+  # arguments MSBuild passes to the compiler, next to the files it generates.
+  project =
+    pkgs.runCommand "sandkasten-csharp-project"
+      {
+        nativeBuildInputs = [
+          dotnet-sdk
+          pkgs.jq
+        ];
+      }
+      ''
+        ${lib.toShellVars env}
+        export ${toString (lib.attrNames env)}
+        export HOME=$TMPDIR/home DOTNET_CLI_HOME=$TMPDIR/home
+        mkdir -p $HOME $out tmp
+        cd tmp
+        dotnet new console -o . --no-restore
+        dotnet restore ${msbuildFlags}
+        dotnet build --no-restore ${msbuildFlags} -o ../build
+        cp ../build/tmp.{deps,runtimeconfig}.json $out
+
+        rm -r obj/Debug
+        dotnet msbuild -nodeReuse:false -m:1 -t:Build -p:UseSharedCompilation=false \
+          -p:ProvideCommandLineArgs=true -getItem:CscCommandLineArgs > ../args.json
+        generated=obj/Debug/net${lib.versions.majorMinor dotnet-sdk.version}
+        cp $generated/{tmp.GlobalUsings.g.cs,tmp.AssemblyInfo.cs,.NETCoreApp*.cs,tmp.GeneratedMSBuildEditorConfig.editorconfig} $out
+        substituteInPlace $out/*.editorconfig --replace-fail "$PWD" /tmp
+        jq -r '.Items.CscCommandLineArgs[].Identity' ../args.json \
+          | grep -v -e '^/out:' -e '^/refout:' -e '^/noconfig$' -e '^Program\.cs$' \
+          | sed "s|$generated/|$out/|" > $out/project.rsp
+        grep -q '^/reference:' $out/project.rsp
+        ! grep -e '[:"]obj/' -e '^obj/' $out/project.rsp
+      '';
 in
 
 {
@@ -40,10 +75,9 @@ in
     cp $(ls -A) /tmp
     mkdir -p "$HOME"
     cd /tmp
-    dotnet new console -o . --no-restore
-    rm Program.cs
-    dotnet restore ${msbuildFlags}
-    dotnet build --no-restore ${msbuildFlags} -o /program
+    dotnet ${dotnet-sdk}/share/dotnet/sdk/${dotnet-sdk.version}/Roslyn/bincore/csc.dll \
+      -nologo -noconfig @${project}/project.rsp -out:/program/tmp.dll *.cs || exit 1
+    cp ${project}/tmp.{deps,runtimeconfig}.json /program
   '';
 
   run.path = lib.attrValues { inherit dotnet-sdk; };
