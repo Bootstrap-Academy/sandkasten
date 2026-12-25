@@ -9,10 +9,19 @@
   compile.path = lib.attrValues { inherit (pkgs) coreutils gnugrep jdk; };
   compile.script = ''
     set -e
-    javac -d /program "$1"
+    # By default the JVM sizes its reservations by the RAM of the host. Together
+    # they exceed the address space limit nsjail sets (4096 MB by default), and
+    # javac or javap randomly die with "insufficient memory".
+    jvm=(
+      -J-XX:+UseSerialGC
+      -J-Xmx640m
+      -J-XX:CompressedClassSpaceSize=128m
+      -J-XX:ReservedCodeCacheSize=128m
+    )
+    javac "''${jvm[@]}" -d /program "$1"
     for file in /program/*.class; do
       cls=$(basename "$file" .class)
-      if javap -public "$file" | grep -q '^  public static void main(java.lang.String\[\])'; then
+      if javap "''${jvm[@]}" -public "$file" | grep -q '^  public static void main(java.lang.String\[\])'; then
         echo "$cls" > /program/.main
         break
       fi
@@ -21,7 +30,9 @@
       echo "Could not find main class"
       exit 1
     fi
-    javac -d /program "$@"
+    if [[ $# -gt 1 ]]; then
+      javac "''${jvm[@]}" -d /program "$@"
+    fi
   '';
 
   run.path = lib.attrValues {
