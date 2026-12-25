@@ -9,7 +9,9 @@ let
   compiler = "-cp ${kotlin}/lib/kotlin-compiler.jar org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -kotlin-home ${kotlin}";
 
   # Most of the time goes into loading the classes of the compiler. The archive
-  # holds them ready to use; the JVM ignores it if it does not fit.
+  # holds them ready to use. The JVM ignores it if it does not fit, e.g. if the
+  # modification time of the compiler differs; -Xlog:disable keeps the warning
+  # about that out of the compiler output.
   classArchive = pkgs.runCommand "sandkasten-kotlin-class-archive" { } ''
     cat > code.kt <<'EOF'
     import java.util.Scanner
@@ -38,7 +40,7 @@ in
 
   compile.path = lib.attrValues { inherit (pkgs) coreutils jdk; };
   compile.script = ''
-    java ${javaFlags} -XX:SharedArchiveFile=${classArchive} ${compiler} \
+    java -Xlog:disable ${javaFlags} -XX:SharedArchiveFile=${classArchive} ${compiler} \
       -include-runtime -d /program/program.jar "$@"
   '';
 
